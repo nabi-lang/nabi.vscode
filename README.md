@@ -25,7 +25,11 @@ Nabi language server `nabils`, tasks, the Test Explorer and snippets.
   - signature help
   - quick fixes, including `nabi add` for a missing package
   - **Run** above `fn main` and **Run test** above each `#[test]`
-  - syntax errors in `.nabion` files such as `nabi.nabion`
+  - syntax errors in `.nabion` files such as `nabi.nabion`, and in
+    `nabi.lock`
+  - in `nabi.nabion` and `nabi.lock`: completion of keys, and of package
+    names, versions and features from the cached package index; hover on
+    a dependency shows its latest version
 - One server for every folder of a multi-root workspace; each file is
   checked against its own package.
 - Tasks of type `nabi`: `build`, `check`, `run` and `test` for each package

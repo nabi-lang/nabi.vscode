@@ -3,6 +3,8 @@
 // back; the settings, commands, tasks and Test Explorer are in place. The
 // fixture is never saved.
 import * as assert from "node:assert/strict";
+import * as fs from "node:fs";
+import * as os from "node:os";
 import * as path from "node:path";
 import * as vscode from "vscode";
 import type { Api } from "../extension";
@@ -121,9 +123,46 @@ export async function run(): Promise<void> {
     assert.deepEqual(found.sort(), ["nabi.run", "nabi.test"]);
   });
 
+  const manifest = await vscode.workspace.openTextDocument(vscode.Uri.file(path.join(folder, "nabi.nabion")));
+
   await check("a .nabion file has the nabion language", async () => {
-    const manifest = await vscode.workspace.openTextDocument(vscode.Uri.file(path.join(folder, "nabi.nabion")));
     assert.equal(manifest.languageId, "nabion");
+  });
+
+  await check("nabils serves .nabion files and nabi.lock", async () => {
+    const selector = api.client()?.clientOptions.documentSelector;
+    assert.ok(selector);
+    assert.ok(vscode.languages.match(selector, manifest) > 0);
+    // Outside the fixture: a build there may write its own lock.
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "nabi-vscode-"));
+    const file = path.join(dir, "nabi.lock");
+    fs.writeFileSync(file, "Lock {\n    version: 1,\n    packages: [],\n}\n");
+    try {
+      const lock = await vscode.workspace.openTextDocument(vscode.Uri.file(file));
+      assert.equal(lock.languageId, "nabion");
+      assert.ok(vscode.languages.match(selector, lock) > 0);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  await check("nabils completes nabi.nabion keys, if it serves them", async () => {
+    // Manifest completion came with `"` as a trigger character.
+    const triggers = api.client()?.initializeResult?.capabilities.completionProvider?.triggerCharacters ?? [];
+    if (!triggers.includes('"')) {
+      console.log("     (this nabils does not complete manifests)");
+      return;
+    }
+    // Before the closing `}`: the fields not written yet.
+    const end = new vscode.Position(manifest.lineCount - 2, 0);
+    const list = await vscode.commands.executeCommand<vscode.CompletionList>(
+      "vscode.executeCompletionItemProvider",
+      manifest.uri,
+      end
+    );
+    const labels = list.items.map((i) => (typeof i.label === "string" ? i.label : i.label.label));
+    assert.ok(labels.includes("description"), JSON.stringify(labels));
+    assert.ok(!labels.includes("name"), JSON.stringify(labels));
   });
 
   await check("the task provider has build, check, run and test", async () => {

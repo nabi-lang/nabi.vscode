@@ -62,11 +62,14 @@ function start(): void {
   // No transport: plain stdio (nabils also accepts a `--stdio` argument).
   const server: ServerOptions = { command };
   const options: LanguageClientOptions = {
-    // .nabion files (nabi.nabion and other data files) get syntax errors;
-    // nabi.lock is NABION too but no file of the server's.
+    // .nabion files and nabi.lock get syntax errors; in nabi.nabion and
+    // nabi.lock, nabils also completes keys and packages from the cached
+    // index. A nabils from before nabi-lang/nabi#243 checks nabi.lock as
+    // Nabi source.
     documentSelector: [
       { scheme: "file", language: "nabi" },
       { scheme: "file", language: "nabion", pattern: "**/*.nabion" },
+      { scheme: "file", language: "nabion", pattern: "**/nabi.lock" },
     ],
     initializationOptions: serverSettings(),
     synchronize: { configurationSection: "nabi" },
