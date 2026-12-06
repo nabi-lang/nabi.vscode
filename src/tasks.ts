@@ -1,6 +1,6 @@
-// Tasks of type `nabi`: `nabi build`, `check`, `run` and `test` in each
-// package of the workspace, and the ones tasks.json declares. Their
-// output goes through the `$nabi` problem matcher.
+// Tasks of type `nabi`: `nabi build`, `check`, `run`, `test`, `fmt` and
+// `lint` in each package of the workspace, and the ones tasks.json
+// declares. Their output goes through the `$nabi` problem matcher.
 import * as path from "node:path";
 import {
   ProcessExecution,
@@ -16,7 +16,10 @@ import {
 import { featureArgs, MANIFEST, nabiCommand } from "./package";
 
 export const TYPE = "nabi";
-export const COMMANDS = ["build", "check", "run", "test"] as const;
+export const COMMANDS = ["build", "check", "run", "test", "fmt", "lint"] as const;
+
+// The commands that take `--features`; `nabi fmt` and `clean` reject it.
+const FEATURED = new Set(["build", "run", "dev", "check", "test", "bench", "lint", "fix", "doc", "emit", "install"]);
 
 export interface NabiTask extends TaskDefinition {
   command: string;
@@ -27,10 +30,11 @@ export interface NabiTask extends TaskDefinition {
 
 // The task `def` in `cwd`, for `scope`.
 export function makeTask(def: NabiTask, scope: WorkspaceFolder | TaskScope, cwd: string, name?: string): Task {
-  const args = [def.command, ...featureArgs(), ...(def.args ?? [])];
+  const features = FEATURED.has(def.command) ? featureArgs() : [];
+  const args = [def.command, ...features, ...(def.args ?? [])];
   const exec = new ProcessExecution(nabiCommand(), args, { cwd });
   const task = new Task(def, scope, name ?? [def.command, ...(def.args ?? [])].join(" "), "nabi", exec, "$nabi");
-  if (def.command === "build" || def.command === "check") {
+  if (def.command === "build" || def.command === "check" || def.command === "lint") {
     task.group = TaskGroup.Build;
   } else if (def.command === "test") {
     task.group = TaskGroup.Test;

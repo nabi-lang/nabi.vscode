@@ -213,14 +213,15 @@
         "properties": {
           "command": {
             "type": "string",
-            "description": "The nabi command: build, check, run, test, or any other.",
+            "description": "The nabi command: build, check, run, test, fmt, lint, or any other.",
             "examples": [
               "build",
               "check",
               "run",
               "test",
-              "bench",
-              "lint"
+              "fmt",
+              "lint",
+              "bench"
             ]
           },
           "args": {
