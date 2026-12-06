@@ -2,3 +2,8 @@ fn main() {
     let n: i64 = 40 + 2;
     println(f"{n}");
 }
+
+#[test]
+fn answer() {
+    assert(40 + 2 == 42);
+}
