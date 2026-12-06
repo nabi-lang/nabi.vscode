@@ -97,6 +97,8 @@ export class Explorer implements Disposable {
   private readonly subs: Disposable[] = [];
   // Item data: the package root and the full name ("" for a package).
   private readonly data = new WeakMap<TestItem, { root: string; name: string; test: boolean }>();
+  // Package roots `nabi test --list` has listed.
+  private readonly listed = new Set<string>();
 
   constructor(private readonly client: () => LanguageClient | undefined) {
     this.ctl = tests.createTestController("nabi", "Nabi");
@@ -191,14 +193,16 @@ export class Explorer implements Disposable {
     this.ctl.items.forEach((item) => {
       if (!known.has(item.id)) {
         this.ctl.items.delete(item.id);
+        this.listed.delete(Uri.parse(item.id).fsPath);
       }
     });
     await Promise.all(
       roots.map(async (root) => {
         const item = this.packageItem(root);
-        if (item.children.size > 0 && !force) {
+        if (this.listed.has(root) && !force) {
           return;
         }
+        this.listed.add(root);
         item.busy = true;
         const out = await nabi(["test", "--list", "--format=json", ...featureArgs()], root);
         item.busy = false;
