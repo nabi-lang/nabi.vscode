@@ -165,9 +165,22 @@ export async function run(): Promise<void> {
     assert.ok(!labels.includes("name"), JSON.stringify(labels));
   });
 
-  await check("the task provider has build, check, run and test", async () => {
+  await check("the task provider has build, check, run, test, fmt and lint", async () => {
     const tasks = await vscode.tasks.fetchTasks({ type: "nabi" });
-    assert.deepEqual(tasks.map((t) => t.name).sort(), ["build", "check", "run", "test"]);
+    assert.deepEqual(tasks.map((t) => t.name).sort(), ["build", "check", "fmt", "lint", "run", "test"]);
+  });
+
+  await check("nabi.features reaches lint but not fmt", async () => {
+    const config = vscode.workspace.getConfiguration("nabi");
+    await config.update("features", ["extra"], vscode.ConfigurationTarget.Workspace);
+    try {
+      const tasks = await vscode.tasks.fetchTasks({ type: "nabi" });
+      const args = (name: string) => (tasks.find((t) => t.name === name)?.execution as vscode.ProcessExecution).args;
+      assert.deepEqual(args("fmt"), ["fmt"]);
+      assert.deepEqual(args("lint"), ["lint", "--features", "extra"]);
+    } finally {
+      await config.update("features", undefined, vscode.ConfigurationTarget.Workspace);
+    }
   });
 
   await check("the test task runs and passes", async () => {

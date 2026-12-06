@@ -32,8 +32,8 @@ Nabi language server `nabils`, tasks, the Test Explorer and snippets.
     a dependency shows its latest version
 - One server for every folder of a multi-root workspace; each file is
   checked against its own package.
-- Tasks of type `nabi`: `build`, `check`, `run` and `test` for each package
-  in the workspace, with a `$nabi` problem matcher for the compiler's
+- Tasks of type `nabi`: `build`, `check`, `run`, `test`, `fmt` and `lint`
+  for each package in the workspace, with a `$nabi` problem matcher for the compiler's
   errors and warnings.
 - The Test Explorer: every package's tests from `nabi test --list`, placed
   in their files, run with `nabi test --format=json`.
@@ -95,8 +95,8 @@ ignores them.
 
 ## Tasks
 
-The task provider offers `nabi: build`, `check`, `run` and `test` in each
-package (a directory with `nabi.nabion`). In `tasks.json`:
+The task provider offers `nabi: build`, `check`, `run`, `test`, `fmt` and
+`lint` in each package (a directory with `nabi.nabion`). In `tasks.json`:
 
 ```json
 {
@@ -115,6 +115,7 @@ package (a directory with `nabi.nabion`). In `tasks.json`:
 ```
 
 `command` is any `nabi` command; `cwd` is relative to the workspace folder.
+`nabi.features` goes to the commands that take `--features` (not `fmt`).
 
 ## Grammars
 

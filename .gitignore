@@ -3,3 +3,4 @@ out/
 .vscode-test/
 *.vsix
 test/fixture/target/
+test/fixture/.vscode/
