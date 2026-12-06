@@ -1,6 +1,7 @@
 // Runs inside VS Code: the extension starts nabils for a .nabi file, the
 // file gets its language, and the server's hover and diagnostics come
-// back. The fixture is never saved.
+// back; the settings, commands, tasks and Test Explorer are in place. The
+// fixture is never saved.
 import * as assert from "node:assert/strict";
 import * as path from "node:path";
 import * as vscode from "vscode";
@@ -84,6 +85,69 @@ export async function run(): Promise<void> {
       JSON.stringify(diags)
     );
     await vscode.commands.executeCommand("workbench.action.files.revert");
+  });
+
+  await check("the server settings are contributed and sent", async () => {
+    assert.equal(cfg.inspect("checkOn")?.defaultValue, "change");
+    assert.equal(cfg.inspect("inlayHints")?.defaultValue, true);
+    assert.equal(cfg.inspect("packageDiagnostics")?.defaultValue, true);
+    assert.deepEqual(cfg.inspect("cfg")?.defaultValue, []);
+    assert.deepEqual(cfg.inspect("features")?.defaultValue, []);
+    assert.deepEqual(cfg.inspect("lints")?.defaultValue, {});
+    const init = api.client()?.clientOptions.initializationOptions as Record<string, unknown>;
+    assert.equal(init.checkOn, "change");
+    assert.deepEqual(init.lints, {});
+  });
+
+  await check("the code lens commands are registered", async () => {
+    const all = await vscode.commands.getCommands(true);
+    assert.ok(all.includes("nabi.run") && all.includes("nabi.test"));
+  });
+
+  await check("nabils offers Run and Run test lenses, if it serves lenses", async () => {
+    if (!api.client()?.initializeResult?.capabilities.codeLensProvider) {
+      console.log("     (this nabils serves no code lenses)");
+      return;
+    }
+    let found: string[] = [];
+    for (let i = 0; i < 100 && found.length < 2; i++) {
+      const got =
+        (await vscode.commands.executeCommand<vscode.CodeLens[]>("vscode.executeCodeLensProvider", file)) ?? [];
+      found = got.map((l) => l.command?.command ?? "").filter((c) => c.startsWith("nabi."));
+      if (found.length < 2) {
+        await sleep(200);
+      }
+    }
+    assert.deepEqual(found.sort(), ["nabi.run", "nabi.test"]);
+  });
+
+  await check("a .nabion file has the nabion language", async () => {
+    const manifest = await vscode.workspace.openTextDocument(vscode.Uri.file(path.join(folder, "nabi.nabion")));
+    assert.equal(manifest.languageId, "nabion");
+  });
+
+  await check("the task provider has build, check, run and test", async () => {
+    const tasks = await vscode.tasks.fetchTasks({ type: "nabi" });
+    assert.deepEqual(tasks.map((t) => t.name).sort(), ["build", "check", "run", "test"]);
+  });
+
+  await check("the test task runs and passes", async () => {
+    const task = (await vscode.tasks.fetchTasks({ type: "nabi" })).find((t) => t.name === "test");
+    assert.ok(task);
+    const code = new Promise<number | undefined>((resolve) => {
+      const sub = vscode.tasks.onDidEndTaskProcess((e) => {
+        if (e.execution.task.name === "test") {
+          sub.dispose();
+          resolve(e.exitCode);
+        }
+      });
+    });
+    await vscode.tasks.executeTask(task);
+    assert.equal(await code, 0);
+  });
+
+  await check("the Test Explorer lists the fixture's test", async () => {
+    assert.deepEqual(await api.tests(), ["answer"]);
   });
 
   await check("the restart command brings the server back", async () => {

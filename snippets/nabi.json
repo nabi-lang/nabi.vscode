@@ -1,0 +1,72 @@
+{
+  "main": {
+    "prefix": "main",
+    "body": ["fn main() {", "\t$0", "}"],
+    "description": "The program's entry point"
+  },
+  "fn": {
+    "prefix": "fn",
+    "body": ["fn ${1:name}(${2}) ${3:-> ${4:i64} }{", "\t$0", "}"],
+    "description": "A function"
+  },
+  "test": {
+    "prefix": "test",
+    "body": ["#[test]", "fn ${1:name}() {", "\t$0", "}"],
+    "description": "A test that `nabi test` runs"
+  },
+  "tests": {
+    "prefix": "tests",
+    "body": ["#[cfg(test)]", "mod tests {", "\t#[test]", "\tfn ${1:name}() {", "\t\t$0", "\t}", "}"],
+    "description": "An inline module of tests"
+  },
+  "struct": {
+    "prefix": "struct",
+    "body": ["struct ${1:Name} {", "\t${2:field}: ${3:i64};", "}"],
+    "description": "A struct; fields end with `;`"
+  },
+  "enum": {
+    "prefix": "enum",
+    "body": ["enum ${1:Name} {", "\t${2:Variant},", "}"],
+    "description": "An enum"
+  },
+  "impl": {
+    "prefix": "impl",
+    "body": ["impl ${1:Type} {", "\t$0", "}"],
+    "description": "Methods of a type"
+  },
+  "impl for": {
+    "prefix": "implfor",
+    "body": ["impl ${1:Trait} for ${2:Type} {", "\t$0", "}"],
+    "description": "A trait's methods for a type"
+  },
+  "trait": {
+    "prefix": "trait",
+    "body": ["trait ${1:Name} {", "\tfn ${2:method}(self)${3: -> ${4:i64}};", "}"],
+    "description": "A trait"
+  },
+  "match": {
+    "prefix": "match",
+    "body": ["match ${1:value} {", "\t${2:pattern} => ${3:expr},", "\t_ => ${4:expr},", "}"],
+    "description": "A match"
+  },
+  "if": {
+    "prefix": "if",
+    "body": ["if ${1:cond} {", "\t$0", "}"],
+    "description": "An if"
+  },
+  "for": {
+    "prefix": "for",
+    "body": ["for ${1:x} in ${2:xs} {", "\t$0", "}"],
+    "description": "A for loop"
+  },
+  "while": {
+    "prefix": "while",
+    "body": ["while ${1:cond} {", "\t$0", "}"],
+    "description": "A while loop"
+  },
+  "loop": {
+    "prefix": "loop",
+    "body": ["loop {", "\t$0", "}"],
+    "description": "A loop that runs until `break`"
+  }
+}

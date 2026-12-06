@@ -4,8 +4,8 @@
 
 [![CI](https://github.com/nabi-lang/nabi.vscode/actions/workflows/ci.yml/badge.svg)](https://github.com/nabi-lang/nabi.vscode/actions/workflows/ci.yml) [![VS Code Marketplace](https://img.shields.io/visual-studio-marketplace/v/nabi-lang.nabi?label=VS%20Code%20Marketplace)](https://marketplace.visualstudio.com/items?itemName=nabi-lang.nabi) [![Open VSX](https://img.shields.io/open-vsx/v/nabi-lang/nabi?label=Open%20VSX)](https://open-vsx.org/extension/nabi-lang/nabi) [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue)](#license)
 
-Nabi language support: syntax highlighting for `.nabi` and `.nabion`, and the
-Nabi language server `nabils`.
+Nabi language support: syntax highlighting for `.nabi` and `.nabion`, the
+Nabi language server `nabils`, tasks, the Test Explorer and snippets.
 
 ## Features
 
@@ -24,9 +24,19 @@ Nabi language server `nabils`.
     keywords and operators
   - signature help
   - quick fixes, including `nabi add` for a missing package
+  - **Run** above `fn main` and **Run test** above each `#[test]`
+  - syntax errors in `.nabion` files such as `nabi.nabion`
 - One server for every folder of a multi-root workspace; each file is
   checked against its own package.
-- **Nabi: Restart the Language Server** in the command palette.
+- Tasks of type `nabi`: `build`, `check`, `run` and `test` for each package
+  in the workspace, with a `$nabi` problem matcher for the compiler's
+  errors and warnings.
+- The Test Explorer: every package's tests from `nabi test --list`, placed
+  in their files, run with `nabi test --format=json`.
+- Snippets: `main`, `fn`, `test`, `tests`, `struct`, `enum`, `impl`,
+  `implfor`, `trait`, `match`, `if`, `for`, `while`, `loop`.
+- **Nabi: Restart the Language Server** and **Nabi: Run the Program** in the
+  command palette.
 
 ## Install
 
@@ -63,12 +73,44 @@ highlighting.
 
 ## Settings
 
-| Setting              | Default  | Description                                      |
-| -------------------- | -------- | ------------------------------------------------ |
-| `nabi.server.path`   | `nabils` | Path to `nabils`, if it is not on `PATH`.        |
-| `nabi.server.enable` | `true`   | Run the language server. Off: highlighting only. |
+| Setting                   | Default    | Description                                                                 |
+| ------------------------- | ---------- | --------------------------------------------------------------------------- |
+| `nabi.server.path`        | `nabils`   | Path to `nabils`, if it is not on `PATH`.                                   |
+| `nabi.server.enable`      | `true`     | Run the language server. Off: highlighting only.                            |
+| `nabi.path`               | `nabi`     | The `nabi` command that runs programs, tests and tasks.                     |
+| `nabi.checkOn`            | `"change"` | `"change"`: check while typing. `"save"`: check a file once it is saved.    |
+| `nabi.inlayHints`         | `true`     | Inlay hints: inferred types, parameter names.                               |
+| `nabi.packageDiagnostics` | `true`     | Diagnostics for every file of an open file's package, not only open files. |
+| `nabi.cfg`                | `[]`       | Extra `--cfg` flags for every check, as `flag` or `key=value`.              |
+| `nabi.features`           | `[]`       | Package features to check with; tasks and tests get them as `--features`.  |
+| `nabi.lints`              | `{}`       | Lint levels over the command line's, like `{"dead_code": "allow"}`.         |
 
-A change to either restarts the server.
+A change to `nabi.server.*` restarts the server. The others reach the
+server as they change, with no restart; a `nabils` from before settings
+ignores them.
+
+## Tasks
+
+The task provider offers `nabi: build`, `check`, `run` and `test` in each
+package (a directory with `nabi.nabion`). In `tasks.json`:
+
+```json
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "type": "nabi",
+      "command": "test",
+      "args": ["--threads=1"],
+      "cwd": "crates/core",
+      "problemMatcher": "$nabi",
+      "group": "test"
+    }
+  ]
+}
+```
+
+`command` is any `nabi` command; `cwd` is relative to the workspace folder.
 
 ## Grammars
 
@@ -99,7 +141,9 @@ code --install-extension nabi-<version>.vsix
 
 `npm test` downloads VS Code into `.vscode-test/` (`VSCODE_TEST_CACHE`
 moves it) and checks that `nabils` starts, answers hover and reports a
-type error as it is typed. `NABILS=/path/to/nabils` tests another server.
+type error as it is typed, that the settings, lens commands and tasks are
+there, that the `test` task passes and that the Test Explorer finds the
+fixture's test. `NABILS=/path/to/nabils` tests another server.
 On Linux without a display, run it under `xvfb-run -a`.
 
 Releasing is in [CONTRIBUTING.md](https://github.com/nabi-lang/nabi.vscode/blob/main/CONTRIBUTING.md).

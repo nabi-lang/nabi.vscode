@@ -35,7 +35,10 @@
     "Formatters",
     "Linters"
   ],
-  "activationEvents": [],
+  "activationEvents": [
+    "workspaceContains:**/nabi.nabion",
+    "onTaskType:nabi"
+  ],
   "main": "./out/extension.js",
   "contributes": {
     "languages": [
@@ -105,6 +108,16 @@
         "command": "nabi.restartServer",
         "title": "Restart the Language Server",
         "category": "Nabi"
+      },
+      {
+        "command": "nabi.run",
+        "title": "Run the Program",
+        "category": "Nabi"
+      },
+      {
+        "command": "nabi.test",
+        "title": "Run a Test",
+        "category": "Nabi"
       }
     ],
     "configuration": {
@@ -119,9 +132,142 @@
           "type": "boolean",
           "default": true,
           "description": "Run the Nabi language server for diagnostics, hover, completion, go-to-definition and the rest."
+        },
+        "nabi.path": {
+          "type": "string",
+          "default": "nabi",
+          "markdownDescription": "The `nabi` command that runs programs, tests and tasks. On PATH by default."
+        },
+        "nabi.checkOn": {
+          "type": "string",
+          "enum": [
+            "change",
+            "save"
+          ],
+          "default": "change",
+          "enumDescriptions": [
+            "Check while typing.",
+            "Check a file in the background only once it is saved; hover, completion and the rest still check what they need."
+          ],
+          "description": "When the language server checks an edited file."
+        },
+        "nabi.inlayHints": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show inlay hints from the language server: inferred types, parameter names."
+        },
+        "nabi.packageDiagnostics": {
+          "type": "boolean",
+          "default": true,
+          "description": "Report diagnostics for every file of an open file's package, not only the open files."
+        },
+        "nabi.cfg": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "markdownDescription": "Extra `--cfg` flags for every check, as `flag` or `key=value`."
+        },
+        "nabi.features": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "markdownDescription": "Package features the checks build with (`--cfg=feature=<name>` each). Tasks, Run and the Test Explorer pass them as `--features`."
+        },
+        "nabi.lints": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "enum": [
+              "allow",
+              "warn",
+              "deny"
+            ]
+          },
+          "default": {},
+          "markdownDescription": "Lint levels over the command line's, like `{\"dead_code\": \"allow\"}`."
         }
       }
-    }
+    },
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "nabi.run",
+          "when": "editorLangId == nabi"
+        },
+        {
+          "command": "nabi.test",
+          "when": "false"
+        }
+      ]
+    },
+    "taskDefinitions": [
+      {
+        "type": "nabi",
+        "required": [
+          "command"
+        ],
+        "properties": {
+          "command": {
+            "type": "string",
+            "description": "The nabi command: build, check, run, test, or any other.",
+            "examples": [
+              "build",
+              "check",
+              "run",
+              "test",
+              "bench",
+              "lint"
+            ]
+          },
+          "args": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Arguments after the command."
+          },
+          "cwd": {
+            "type": "string",
+            "description": "The directory to run in, relative to the workspace folder (default: the folder)."
+          }
+        }
+      }
+    ],
+    "problemMatchers": [
+      {
+        "name": "nabi",
+        "owner": "nabi",
+        "source": "nabi",
+        "fileLocation": [
+          "autoDetect",
+          "${cwd}"
+        ],
+        "pattern": [
+          {
+            "regexp": "^(error|fatal|warning|note)\\[(\\w+)\\]: (.*)$",
+            "severity": 1,
+            "code": 2,
+            "message": 3
+          },
+          {
+            "regexp": "^\\s*--> (.+?):(\\d+):(\\d+)$",
+            "file": 1,
+            "line": 2,
+            "column": 3
+          }
+        ]
+      }
+    ],
+    "snippets": [
+      {
+        "language": "nabi",
+        "path": "./snippets/nabi.json"
+      }
+    ]
   },
   "scripts": {
     "vscode:prepublish": "npm run compile",
