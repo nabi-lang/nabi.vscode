@@ -37,6 +37,9 @@ Nabi language server `nabils`, tasks, the Test Explorer and snippets.
   errors and warnings.
 - The Test Explorer: every package's tests from `nabi test --list`, placed
   in their files, run with `nabi test --format=json`.
+- Debugging through `nabi debug` (lldb-dap or gdb): breakpoints, stepping,
+  Nabi values in the Variables view, stops on panics. See
+  [Debugging](#debugging).
 - Snippets: `main`, `fn`, `test`, `tests`, `struct`, `enum`, `impl`,
   `implfor`, `trait`, `match`, `if`, `for`, `while`, `loop`.
 - **Nabi: Restart the Language Server** and **Nabi: Run the Program** in the
@@ -116,6 +119,38 @@ The task provider offers `nabi: build`, `check`, `run`, `test`, `fmt` and
 
 `command` is any `nabi` command; `cwd` is relative to the workspace folder.
 `nabi.features` goes to the commands that take `--features` (not `fmt`).
+
+## Debugging
+
+The `nabi` debug type runs `nabi debug`, the toolchain's debug adapter. It
+drives lldb-dap (on macOS the Xcode command line tools have it; on Linux the
+`lldb` package), or else gdb 14 or later, with Nabi's formatters loaded:
+`str`, `List`, `Dict` and the other collections, structs, enums and
+`T | none` show as Nabi values.
+
+Press F5 in a `.nabi` file with no `launch.json` to debug its package (or
+the lone file). **Run and Debug > create a launch.json file** offers one
+configuration per package:
+
+```json
+{
+  "type": "nabi",
+  "request": "launch",
+  "name": "Debug app",
+  "program": "${workspaceFolder}",
+  "args": [],
+  "cwd": "${workspaceFolder}"
+}
+```
+
+`program` is a package directory or a `.nabi` file, which the adapter
+builds first (`nabi build`, debug profile; `buildArgs` adds options), or an
+executable built with debug info. `"request": "attach"` takes a `pid`. The
+**Panics** exception breakpoint, on by default, stops where the program
+panics and shows the message. `debugger` (`lldb` or `gdb`) and the setting
+`nabi.debug.adapter` pick the debugger. Windows has no lldb-dap by default:
+there, debug with Visual Studio and the visualizers `nabic --print natvis`
+names.
 
 ## Grammars
 
