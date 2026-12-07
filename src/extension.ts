@@ -7,7 +7,8 @@
 // in workspace/configuration answers and with each didChangeConfiguration.
 // The client says it runs `nabi.run` and `nabi.test` (experimental
 // capabilities), so the server offers Run and Run test code lenses.
-import { commands, ExtensionContext, tasks, window, workspace } from "vscode";
+// Debugging runs `nabi debug` (src/debug.ts).
+import { commands, DebugConfiguration, ExtensionContext, tasks, window, workspace } from "vscode";
 import {
   ClientCapabilities,
   LanguageClient,
@@ -16,6 +17,7 @@ import {
   StaticFeature,
 } from "vscode-languageclient/node";
 import * as nabiCommands from "./commands";
+import * as nabiDebug from "./debug";
 import * as nabiTasks from "./tasks";
 import { Explorer } from "./testing";
 
@@ -25,6 +27,7 @@ let client: LanguageClient | undefined;
 export interface Api {
   client(): LanguageClient | undefined;
   tests(): Promise<string[]>;
+  debugConfigurations(): Promise<DebugConfiguration[]>;
 }
 
 // The settings nabils reads, from section `nabi`.
@@ -97,6 +100,7 @@ export function activate(context: ExtensionContext): Api {
     commands.registerCommand("nabi.restartServer", restart),
     ...nabiCommands.register(),
     tasks.registerTaskProvider(nabiTasks.TYPE, new nabiTasks.Provider()),
+    ...nabiDebug.register(),
     explorer,
     workspace.onDidChangeConfiguration((e) => {
       if (e.affectsConfiguration("nabi.server")) {
@@ -105,7 +109,11 @@ export function activate(context: ExtensionContext): Api {
     })
   );
   start();
-  return { client: () => client, tests: () => explorer.names() };
+  return {
+    client: () => client,
+    tests: () => explorer.names(),
+    debugConfigurations: () => new nabiDebug.Provider().provideDebugConfigurations(),
+  };
 }
 
 export function deactivate(): Thenable<void> | undefined {

@@ -1,7 +1,7 @@
 {
   "name": "nabi",
   "displayName": "Nabi",
-  "description": "Nabi language support: syntax highlighting and the nabils language server",
+  "description": "Nabi language support: syntax highlighting, the nabils language server and debugging",
   "version": "0.1.0",
   "publisher": "nabi-lang",
   "license": "MIT OR Apache-2.0",
@@ -25,7 +25,8 @@
     "nabils",
     "language server",
     "lsp",
-    "syntax highlighting"
+    "syntax highlighting",
+    "debug"
   ],
   "engines": {
     "vscode": "^1.82.0"
@@ -33,11 +34,15 @@
   "categories": [
     "Programming Languages",
     "Formatters",
-    "Linters"
+    "Linters",
+    "Debuggers"
   ],
   "activationEvents": [
     "workspaceContains:**/nabi.nabion",
-    "onTaskType:nabi"
+    "onTaskType:nabi",
+    "onDebugResolve:nabi",
+    "onDebugDynamicConfigurations:nabi",
+    "onDebugInitialConfigurations"
   ],
   "main": "./out/extension.js",
   "contributes": {
@@ -189,6 +194,11 @@
           },
           "default": {},
           "markdownDescription": "Lint levels over the command line's, like `{\"dead_code\": \"allow\"}`."
+        },
+        "nabi.debug.adapter": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "The debug adapter `nabi debug` runs (`--adapter`): a path to lldb-dap, or to gdb 14 or later. Empty: lldb-dap on `PATH` (on macOS also Xcode's), else gdb."
         }
       }
     },
@@ -236,6 +246,137 @@
             "description": "The directory to run in, relative to the workspace folder (default: the folder)."
           }
         }
+      }
+    ],
+    "breakpoints": [
+      {
+        "language": "nabi"
+      }
+    ],
+    "debuggers": [
+      {
+        "type": "nabi",
+        "label": "Nabi",
+        "languages": [
+          "nabi"
+        ],
+        "configurationAttributes": {
+          "launch": {
+            "required": [
+              "program"
+            ],
+            "properties": {
+              "program": {
+                "type": "string",
+                "description": "An executable built with debug info, a .nabi file or a package directory. A file or package is built first (nabi build, debug profile)."
+              },
+              "args": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "default": [],
+                "description": "The program's arguments."
+              },
+              "cwd": {
+                "type": "string",
+                "default": "${workspaceFolder}",
+                "description": "The program's working directory; a relative program is found from it."
+              },
+              "env": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "default": {},
+                "description": "Environment variables for the program."
+              },
+              "stopOnEntry": {
+                "type": "boolean",
+                "default": false,
+                "description": "Stop at the program's first instruction."
+              },
+              "buildArgs": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "default": [],
+                "description": "More nabi build options, like [\"--features\", \"x\"]."
+              },
+              "debugger": {
+                "type": "string",
+                "enum": [
+                  "lldb",
+                  "gdb"
+                ],
+                "description": "The debugger behind nabi debug. Default: lldb-dap, else gdb 14 or later."
+              }
+            }
+          },
+          "attach": {
+            "properties": {
+              "pid": {
+                "type": [
+                  "number",
+                  "string"
+                ],
+                "description": "The process to attach to, like ${command:pickProcess}."
+              },
+              "program": {
+                "type": "string",
+                "description": "The program's executable; with waitFor, the one to wait for."
+              },
+              "waitFor": {
+                "type": "boolean",
+                "default": false,
+                "description": "Wait for program to start (lldb)."
+              },
+              "debugger": {
+                "type": "string",
+                "enum": [
+                  "lldb",
+                  "gdb"
+                ],
+                "description": "The debugger behind nabi debug."
+              }
+            }
+          }
+        },
+        "initialConfigurations": [
+          {
+            "type": "nabi",
+            "request": "launch",
+            "name": "Debug",
+            "program": "${workspaceFolder}",
+            "args": [],
+            "cwd": "${workspaceFolder}"
+          }
+        ],
+        "configurationSnippets": [
+          {
+            "label": "Nabi: Launch",
+            "description": "Build and debug a package or a .nabi file",
+            "body": {
+              "type": "nabi",
+              "request": "launch",
+              "name": "Debug",
+              "program": "^\"\\${workspaceFolder}\"",
+              "args": [],
+              "cwd": "^\"\\${workspaceFolder}\""
+            }
+          },
+          {
+            "label": "Nabi: Attach",
+            "description": "Attach to a running Nabi program",
+            "body": {
+              "type": "nabi",
+              "request": "attach",
+              "name": "Attach",
+              "pid": "^\"\\${command:pickProcess}\""
+            }
+          }
+        ]
       }
     ],
     "problemMatchers": [

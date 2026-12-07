@@ -202,6 +202,19 @@ export async function run(): Promise<void> {
     assert.deepEqual(await api.tests(), ["answer"]);
   });
 
+  await check("the nabi debugger offers a launch configuration for the package", async () => {
+    const debuggers = ext.packageJSON.contributes.debuggers as { type: string }[];
+    assert.deepEqual(
+      debuggers.map((d) => d.type),
+      ["nabi"]
+    );
+    const configs = await api.debugConfigurations();
+    assert.equal(configs.length, 1, JSON.stringify(configs));
+    assert.equal(configs[0].type, "nabi");
+    assert.equal(configs[0].request, "launch");
+    assert.equal(configs[0].program, "${workspaceFolder}");
+  });
+
   await check("the restart command brings the server back", async () => {
     await vscode.commands.executeCommand("nabi.restartServer");
     await until("a running server", () => (api.client()?.isRunning() ? true : undefined));
