@@ -2,6 +2,13 @@
 
 All notable changes to this extension. Versions follow semver, independent of the Nabi toolchain.
 
+## 0.1.1 (2026-12-09)
+
+- Debugging: a `nabi` debug type over `nabi debug` (Nabi 0.1.14 or later).
+- Run and test code lenses, a test explorer, and tasks, including
+  `nabi fmt` and `nabi lint`.
+- Settings for the language server; `nabi.lock` is served by `nabils`.
+
 ## 0.1.0 (2026-11-23)
 
 First release.
