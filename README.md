@@ -80,17 +80,17 @@ highlighting.
 
 ## Settings
 
-| Setting                   | Default    | Description                                                                 |
-| ------------------------- | ---------- | --------------------------------------------------------------------------- |
-| `nabi.server.path`        | `nabils`   | Path to `nabils`, if it is not on `PATH`.                                   |
-| `nabi.server.enable`      | `true`     | Run the language server. Off: highlighting only.                            |
-| `nabi.path`               | `nabi`     | The `nabi` command that runs programs, tests and tasks.                     |
-| `nabi.checkOn`            | `"change"` | `"change"`: check while typing. `"save"`: check a file once it is saved.    |
-| `nabi.inlayHints`         | `true`     | Inlay hints: inferred types, parameter names.                               |
+| Setting                   | Default    | Description                                                                |
+| ------------------------- | ---------- | -------------------------------------------------------------------------- |
+| `nabi.server.path`        | `nabils`   | Path to `nabils`, if it is not on `PATH`.                                  |
+| `nabi.server.enable`      | `true`     | Run the language server. Off: highlighting only.                           |
+| `nabi.path`               | `nabi`     | The `nabi` command that runs programs, tests and tasks.                    |
+| `nabi.checkOn`            | `"change"` | `"change"`: check while typing. `"save"`: check a file once it is saved.   |
+| `nabi.inlayHints`         | `true`     | Inlay hints: inferred types, parameter names.                              |
 | `nabi.packageDiagnostics` | `true`     | Diagnostics for every file of an open file's package, not only open files. |
-| `nabi.cfg`                | `[]`       | Extra `--cfg` flags for every check, as `flag` or `key=value`.              |
+| `nabi.cfg`                | `[]`       | Extra `--cfg` flags for every check, as `flag` or `key=value`.             |
 | `nabi.features`           | `[]`       | Package features to check with; tasks and tests get them as `--features`.  |
-| `nabi.lints`              | `{}`       | Lint levels over the command line's, like `{"dead_code": "allow"}`.         |
+| `nabi.lints`              | `{}`       | Lint levels over the command line's, like `{"dead_code": "allow"}`.        |
 
 A change to `nabi.server.*` restarts the server. The others reach the
 server as they change, with no restart; a `nabils` from before settings
